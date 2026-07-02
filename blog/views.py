@@ -1,10 +1,13 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404  # 👈 1. 确保导入了 get_object_or_404
 from django.utils import timezone
-from .models import Post  # 👈 1. 导入我们的 Post 模型
+from .models import Post
 
 def post_list(request):
-    # 👈 2. 用刚刚学到的 ORM 语法，捞出所有已发布且按发布时间排序的文章
     posts = Post.objects.filter(published_date__lte=timezone.now()).order_by('published_date')
-    
-    # 👈 3. 关键：把捞出来的真实文章 posts，放进原本空着的大括号口袋里传给网页！
     return render(request, 'blog/post_list.html', {'posts': posts})
+
+# 👈 2. 崭新的详情页视图大脑
+def post_detail(request, pk):
+    # 去数据库里捞出主键等于 pk 的那一篇文章，如果黑客乱输一个不存在的数字，直接优雅地返回 404 页面
+    post = get_object_or_404(Post, pk=pk)
+    return render(request, 'blog/post_detail.html', {'post': post})
